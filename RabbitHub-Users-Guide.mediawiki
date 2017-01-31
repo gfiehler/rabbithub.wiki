@@ -260,11 +260,10 @@ Note:  default exchange type is 'fanout'.
 Payload:  Is the message body
 
 {|
-| Query Parameter | Description 
+| Query Parameter || Description 
 |- 
-| hub.topic=blue | value is the routing key to be used 
+| hub.topic=blue || value is the routing key to be used 
 |-
-| hub.persistmsg=true | true: persist message, false:  do not persist message (default)
+| hub.persistmsg=true || true: persist message, false:  do not persist message (default)
 |-
 |}
-
