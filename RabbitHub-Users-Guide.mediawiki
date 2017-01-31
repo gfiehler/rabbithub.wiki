@@ -186,7 +186,7 @@ The RabbitHub API provides the following to create subscriptions:
 | hub.description || allows the setting of a description for the subscriber. 
 |-
 |}
-*Required
+ *Required
 === Subscription Payloads ===
 Content-Type:  application/x-www-form-urlencoded
 
