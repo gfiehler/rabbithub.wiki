@@ -1,7 +1,7 @@
 __TOC__
 
 = Overview =
-RabbitHub allows a webhook to be created to forward Rabbitmq messages to a subscribing application.
+RabbitHub allows a webhook to be created to forward Rabbitmq messages to a subscribing application.  RabbitHub also provides api's to publish messages to Rabbitmq exchanges.
 
 This requires the following components to be created:
 * Rabbitmq Requirements
@@ -11,6 +11,7 @@ This requires the following components to be created:
 * Creating a RabbitHub Subscriber
 ** Rest Service to for subscribing application to receive messages
 ** RabbitHub Subscriber configuration
+* Publishing Messages to Rabbitmq
 
 This Document will discuss how to create each of these and the options that are available.
 
@@ -245,4 +246,25 @@ It is also possible to subscribe directly to an Exchange with RabbitHub.  In thi
  POST http://guest:guest@localhost:15672/subscribe/x/xMyExchangeName
 
 all other options listed aboce for subscribing to a queue apply here as well.
+
+= Publishing Messages to Rabbitmq via RabbitHub API=
+Publishing a message to a Rabbitmq Exchange is the same api as creating the Exchange, except that you use a POST instead of a PUT.
+
+'''Default Vhost'''
+ PUT http://guest:guest@localhost:15670/endpoint/x/xMyExchangeName?hub.topic=blue&hub.persistmsg=true
+Note:  default exchange type is 'fanout'.
+
+'''Other Vhost'''
+ POST http://guest:guest@localhost:15670/myvhost/endpoint/x/xMyExchangeName?hub.topic=blue&hub.persistmsg=true
+ 
+Payload:  Is the message body
+
+{|
+| Query Parameter | Description 
+|- 
+| hub.topic=blue | value is the routing key to be used 
+|-
+| hub.persistmsg=true | true: persist message, false:  do not persist message (default)
+|-
+|}
 
