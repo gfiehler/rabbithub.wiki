@@ -115,7 +115,8 @@ This will receive a message that the callback URL has been subscribed to as the 
  x-amqp-redelivered=[true]
  x-amqp-redelivered-count=[3]
  x-amqp-queue=[q2]
- x-amqp-exchange=[x2]}
+ x-amqp-exchange=[x2]
+ content-type=[application/json]
 (Note:  Some of these are sent based on configuration or exchange type, please see TODO:Need Link for more information.)
 
 === GET ===
@@ -267,3 +268,8 @@ Payload:  Is the message body
 | hub.persistmsg=true || true: persist message, false:  do not persist message (default)
 |-
 |}
+
+If a message is published with a `content-type` header, this will be passed to the susbscriber.
+
+For example if you publish a message with `content-type=[application/json]`
+The the subscriber will also get the same header 'content-type=[application/json]'
