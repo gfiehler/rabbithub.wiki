@@ -289,3 +289,7 @@ If a message is published with a `content-type` header, this will be passed to t
 
 For example if you publish a message with `content-type=[application/json]`
 The the subscriber will also get the same header 'content-type=[application/json]'
+
+== RabbitHub Management UI ==
+
+A Rabbitmq_management plugin has been created for RabbitHub. Please refer to https://github.com/gfiehler/rabbithub_management
