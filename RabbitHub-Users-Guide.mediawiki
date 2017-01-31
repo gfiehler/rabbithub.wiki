@@ -8,10 +8,9 @@ This requires the following components to be created:
 ** Rabbitmq Exchange
 ** Rabbitmq Queue 
 ** Rabbitmq Binding
-* Subscribing Application Requirements
+* Creating a RabbitHub Subscriber
 ** Rest Service to for subscribing application to receive messages
-* RabbitHub Configuration
-** Subscriber configuration
+** RabbitHub Subscriber configuration
 
 This Document will discuss how to create each of these and the options that are available.
 
@@ -39,19 +38,87 @@ RabbitHub acts as the message consumer for worker queues and then forwards the m
 The RabbitHub api supports the creation of an Exchange:
 
 '''Default Vhost'''
- '''PUT http://guest:guest@localhost:15670/endpoint/x/xMyExchangeName?amqp.exchange_type=direct'''
-Note:  default exchange type is ''fanout'.
+ PUT http://guest:guest@localhost:15670/endpoint/x/xMyExchangeName?amqp.exchange_type=direct
+Note:  default exchange type is 'fanout'.
 
 '''Other Vhost'''
- '''PUT http://guest:guest@localhost:15670/myvhost/endpoint/x/xMyExchangeName?amqp.exchange_type=direct'''
+ PUT http://guest:guest@localhost:15670/myvhost/endpoint/x/xMyExchangeName?amqp.exchange_type=direct
+
 You can also use the Rabbitmq_management plugin api  (http://hg.rabbitmq.com/rabbitmq-management/raw-file/3646dee55e02/priv/www-api/help.html)
 
 '''Default Vhost (%2F)'''
- '''PUT http://guest:guest@localhost:15672/api/exchanges/%2f/xMyExchangeName'''
-Payload: '''"{""type"":""direct"",""durable"":true}"'''
+ PUT http://guest:guest@localhost:15672/api/exchanges/%2f/xMyExchangeName
+Payload: 
+ "{""type"":""direct"",""durable"":true}"
 
 '''Other Vhost'''
-<nowiki>PUT http://guest:guest@localhost:15672/api/exchanges/%2f/xMyExchangeName'''
-Payload: '''"{""type"":""direct"",""durable"":true}"</nowiki>
+ PUT http://guest:guest@localhost:15672/api/exchanges/myvhost/xMyExchangeName
+Payload: 
+ "{""type"":""direct"",""durable"":true}"
 
 This can also be done via the Rabbitmq Management UI, and command line and other Rabbitmq supplied methods.
+
+== Creating a Rabbitmq Queue==
+The RabbitHub api supports the creation of an Exchange:
+
+'''Default Vhost'''
+ PUT http://guest:guest@localhost:15670/endpoint/q/qMyQueueName
+
+'''Other Vhost'''
+ PUT http://guest:guest@localhost:15670/myvhost/endpoint/x/qMyQueueName
+
+You can also use the Rabbitmq_management plugin api  (http://hg.rabbitmq.com/rabbitmq-management/raw-file/3646dee55e02/priv/www-api/help.html)
+
+'''Default Vhost (%2F)'''
+ PUT http://guest:guest@localhost:15672/api/queues/%2f/qMyQueueName
+Payload: 
+ "{"auto_delete":false,"durable":true,"arguments":[]}"
+
+'''Other Vhost'''
+ PUT http://guest:guest@localhost:15672/api/queues/myvhost/qMyQueueName
+Payload: 
+ "{"auto_delete":false,"durable":true,"arguments":[]}"
+
+This can also be done via the Rabbitmq Management UI, and command line and other Rabbitmq supplied methods.
+
+== Creating a Rabbitmq Binding==
+
+The Rabbitmq_management plugin api  (http://hg.rabbitmq.com/rabbitmq-management/raw-file/3646dee55e02/priv/www-api/help.html) supplies the ability to create bindings between an Exchange and a Queue or an Exchange and an Exchange.
+
+Explanations of Bindings can be found here https://www.cloudamqp.com/blog/2015-09-03-part4-rabbitmq-for-beginners-exchanges-routing-keys-bindings.html and https://www.rabbitmq.com/getstarted.html
+
+'''Default Vhost (%2F)'''
+ PUT http://guest:guest@localhost:15672/api/bindings/%2F/e/xMyExchangeName/q/qMyQueueName
+Payload: 
+ "{"routing_key":"my_routing_key","arguments":{}}"
+
+'''Other Vhost'''
+ PUT http://guest:guest@localhost:15672/api/bindings/myvhost/e/xMyExchangeName/q/qMyQueueName
+Payload: 
+ "{"routing_key":"my_routing_key","arguments":{}}"
+
+This can also be done via the Rabbitmq Management UI, and command line and other Rabbitmq supplied methods.
+
+= Creating a RabbitHub Subscriber =
+For RabbitHub to create a webhook and push messages from the configured Queue to a Subscriber two steps are required.
+
+== Create Subscriber Rest Service ==
+To create a RabbitHub subscriber a restful api must be created that implements the following methods:
+
+=== POST ===
+This will receive a message that the callback URL has been subscribed to as the body of the POST. The following HTTP Headers may be set when the the message is POSTed to this URL:
+ x-amqp-routing-key=[mykey1]
+ x-message-id=[rabbithub_msgid-tSCazoU9gWZr4Ie1_8DBHg]
+ x-correlation-id=[1234321]
+ x-rabbithub-msg_header=[]
+ x-amqp-redelivered=[true]
+ x-amqp-redelivered-count=[3]
+ x-amqp-queue=[q2]
+ x-amqp-exchange=[x2]}
+(Note:  Some of these are sent based on configuration or exchange type, please see TODO:Need Link for more information.)
+
+=== GET ===
+This will receive validation requests for creating a subscription that will forward messages to this URL.
+The method will receive a GET request with the following query parameter hub.challenge=token The api must return the token as the body of the response to validate that it is ok to create a subscription to this URL.
+
+
