@@ -150,9 +150,9 @@ Excerpt from a Spring Java Project as a sample of functionality, this code is NO
 </pre>	
 
 == Create RabbitHub Subscriber Configuration ==
-The RabbitHub API provides the following to create subscriptions:
+The RabbitHub API provides the following to create subscriptions to a queue:
 
- POST http://guest:guest@localhost:15672//subscribe/x/xMyExchangeName
+ POST http://guest:guest@localhost:15672/subscribe/q/qMyQueueName
 
 === Subscription Query Parameter Options ===
 
@@ -228,3 +228,21 @@ All Options
 	}
  }
 </pre>
+
+=== Uniqueness of Subscriber ===
+A Unique Subscriber is defined by 
+* vhost
+* resource type (queue/exchange)
+* resource name
+* callback url
+* topic
+ 
+NOTE:  ''It is possible to create multiple subscribers to the same queue, depending on the exchange type.  If this occurs, the subscribers share the queue and each message will only go to one subscriber. Since the hub.topic parameter does not affect the subscription to an existing queue (primarily utilized when subscribing to an exchange in binding the generated pseudo queue to the exchange) but is still considered part of the uniqueness of the subscriber, you can create 2 subscribers to the same queue with different topics.  In this case only one subscriber to this queue will get each message.''
+
+=== Subscribing to an Exchange ===
+It is also possible to subscribe directly to an Exchange with RabbitHub.  In this case RabbitHub generates a queue name and creates the queue using the ``hub.topic`` parameter as the routing key for the binding.  This will only work with Fanout exchange (routing key ignored), Topic exchange and Direct exchange.  It is not possible to subscribe directly to a header exchange since the binding will not work.  When you delete this subscription, it will delete the queue as well.
+
+ POST http://guest:guest@localhost:15672/subscribe/x/xMyExchangeName
+
+all other options listed aboce for subscribing to a queue apply here as well.
+
