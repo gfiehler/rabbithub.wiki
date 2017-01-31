@@ -251,7 +251,7 @@ all other options listed aboce for subscribing to a queue apply here as well.
 Publishing a message to a Rabbitmq Exchange is the same api as creating the Exchange, except that you use a POST instead of a PUT.
 
 '''Default Vhost'''
- PUT http://guest:guest@localhost:15670/endpoint/x/xMyExchangeName?hub.topic=blue&hub.persistmsg=true
+ POST http://guest:guest@localhost:15670/endpoint/x/xMyExchangeName?hub.topic=blue&hub.persistmsg=true
 Note:  default exchange type is 'fanout'.
 
 '''Other Vhost'''
