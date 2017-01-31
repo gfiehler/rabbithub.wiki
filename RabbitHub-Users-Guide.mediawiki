@@ -122,28 +122,115 @@ This will receive validation requests for creating a subscription that will forw
 The method will receive a GET request with the following query parameter hub.challenge=token The api must return the token as the body of the response to validate that it is ok to create a subscription to this URL.  This request is only made when a subscription request is sent to RabbitHub, this is not called for each message.
 
 === Sample Java Code ===
-<nowiki>
-	/*
-	 * POST Rest Resource to receive messages from RabbitHub subscriber resource 's1'
-	 */
-	    @RequestMapping(value="/rabbithub/s1", method=RequestMethod.POST)
-	    public ResponseEntity<Void> recvRabbbitHubMessage_s1(@RequestBody String msg, @RequestHeader HttpHeaders headers ) throws UnsupportedEncodingException {
-	    	System.out.println(dateFormat.format(new Date())+": Post received s1"+"--Received Msg="+msg);	
-	    	String decodedValue1 = URLDecoder.decode(msg, StandardCharsets.UTF_8.name());
-	    	System.out.println(dateFormat.format(new Date())+": Post received for rabbithub/s1"+"--Received Msg decoded="+decodedValue1);
-	    	System.out.println(dateFormat.format(new Date())+": headers:  "+headers);
-    		System.out.println(dateFormat.format(new Date())+": good msg return 200");
-    		return new ResponseEntity<Void>(HttpStatus.OK);
+Excerpt from a Spring Java Project as a sample of functionality, this code is NOT production ready!
+<pre>
+/*
+  * POST Rest Resource to receive messages from RabbitHub subscriber resource 's1'
+  */
+ @RequestMapping(value="/rabbithub/s1", method=RequestMethod.POST)
+ public ResponseEntity<Void> recvRabbbitHubMessage_s1(@RequestBody String msg, @RequestHeader HttpHeaders headers ) throws UnsupportedEncodingException {
+	System.out.println(dateFormat.format(new Date())+": Post received s1"+"--Received Msg="+msg);	
+	String decodedValue1 = URLDecoder.decode(msg, StandardCharsets.UTF_8.name());
+	System.out.println(dateFormat.format(new Date())+": Post received for rabbithub/s1"+"--Received Msg decoded="+decodedValue1);
+	System.out.println(dateFormat.format(new Date())+": headers:  "+headers);
+    System.out.println(dateFormat.format(new Date())+": good msg return 200");
+    return new ResponseEntity<Void>(HttpStatus.OK);
 
-	    }
-	/*
-	 * GET Rest Resource for responding to RabbitHub security check with provided token for s1 for node testing
-	 */
-	    @RequestMapping(value="/rabbithub/s1", method=RequestMethod.GET, produces = MediaType.TEXT_PLAIN_VALUE )
-	    public ResponseEntity<String> setupSubscription_s1(@RequestParam(value="hub.challenge") String token, @RequestHeader HttpHeaders headers, HttpServletRequest request) {
-	    	System.out.println(dateFormat.format(new Date())+": Subscriber Validation Check rabbithub/s1:  Request query string="+request.getQueryString()+"   Respond with token="+token);	    
-	    	System.out.println(dateFormat.format(new Date())+": headers:  "+headers);
-	    	ResponseEntity<String> re = new ResponseEntity<String>(token, HttpStatus.OK);
-	    	return re;	       
-	    }	
-</nowiki>
+ }
+ /*
+  * GET Rest Resource for responding to RabbitHub security check with provided token for s1 for node testing
+  */
+  @RequestMapping(value="/rabbithub/s1", method=RequestMethod.GET, produces = MediaType.TEXT_PLAIN_VALUE )
+  public ResponseEntity<String> setupSubscription_s1(@RequestParam(value="hub.challenge") String token, @RequestHeader HttpHeaders headers, HttpServletRequest request) {
+ 	System.out.println(dateFormat.format(new Date())+": Subscriber Validation Check rabbithub/s1:  Request query string="+request.getQueryString()+"   Respond with token="+token);	    
+   	System.out.println(dateFormat.format(new Date())+": headers:  "+headers);
+   	ResponseEntity<String> re = new ResponseEntity<String>(token, HttpStatus.OK);
+   	return re;	       
+ }
+</pre>	
+
+== Create RabbitHub Subscriber Configuration ==
+The RabbitHub API provides the following to create subscriptions:
+
+ POST http://guest:guest@localhost:15672//subscribe/x/xMyExchangeName
+
+=== Subscription Query Parameter Options ===
+
+{|
+|  Orange || Apple || more
+|-
+|   Bread || Pie || more
+|-
+|   Butter || Ice cream || and more
+|}
+
+{|
+| Parameter  || Description
+|-
+| hub.mode || 'subscribe' to create a new subscription, 'unsubscribe' to deactivate an existing subscription 
+|-
+| hub.topic || A filter for selecting a subset of messages 
+|-
+| hub.verify  || The subscription verification mode for this request (the value may be either “sync” or “async”). Refer to the PubSubHubBub specification for additional details. 
+|-
+| hub.lease_seconds || Subscriber-provided lease duration in seconds. After this time, the subscription will be terminated. The default lease is approximately 30 days, and the maximum lease is approximately 1000 years. Refer to the PubSubHubBub specification for additional information.  
+|-
+| hub.max_tps || Simple throttling mechanism to limit the Maximum Transactions Per Second that can be sent to a subscriber.  See Max TPS section for details 
+|-
+| hub.ha_mode || Ability to set HA Mode for a consumer for an individual subscription overriding the enviornment variable settings.  See High Availability Consumers section for details 
+|-
+| hub.basic_auth || allows the setting of basic auth credentials for calling the subscriber.  The value must be the base64 of user:pass. 
+|-
+| hub.app_name || allows the setting of an application name for the subscriber. 
+|-
+| hub.contact_name || allows the setting of contact name for the subscriber. 
+|-
+| hub.phone || allows the setting of a phone number for the subscriber. 
+|-
+| hub.email || allows the setting of an email address for the subscriber. 
+|-
+| hub.description || allows the setting of a description for the subscriber. 
+|-
+|}
+
+=== Subscription Payloads ===
+Content-Type:  application/x-www-form-urlencoded
+
+ "hub.mode=subscribe&hub.callback=http://10.1.1.8:4567/sub1&<br>hub.topic=foo&hub.verify=sync&hub.lease_seconds=86400"
+
+Content-Type: application/json<br>
+Required Fields
+
+<pre>
+{
+	"hub": {
+		"callback": "http://10.1.1.8:4567/sub1",
+		"topic": "foo",
+		"mode": "subscribe",
+		"verify": "sync",
+	}
+}
+</pre>
+
+All Options
+<pre>
+ {
+  "hub": {
+		"callback": "http://10.1.1.8:4567/sub1",
+		"topic": "foo",
+		"lease_seconds": 1234,
+		"mode": "subscribe",
+		"verify": "sync",
+		"max_tps": 3,
+		"ha_mode": "all",
+		"basic_auth": "base64ofuser:pass",
+		"contact": {
+			"app_name": "My App Name",
+			"contact_name": "My Name",
+			"phone": "111-111-1111",
+			"email": "me@email.com",
+			"description": "this is my subscriber app"
+		}
+	}
+ }
+</pre>
