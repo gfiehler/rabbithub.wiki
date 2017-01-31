@@ -1,5 +1,5 @@
 =RabbitHub= 
-== (first draft, this is direct upload of pdf without updates for new version)==
+== (2nddraft, Updating for 3.6.6 ) ==
 
 
 '''''Overview'''''
@@ -11,18 +11,18 @@
 RabbitHub was originally written by Tony Garnock-Jones (one of the original members of the RabbitMQ team) in 2009; however RabbitMQ has evolved considerably since this time, and it has been necessary to update the code in order for it to work with current RabbitMQ versions. The updated code and additional notes can be found at [https://github.com/tonyg/rabbithub https://github.com/tonyg/rabbithub], and the binary distribution (which also happens to include the sources) can be found [http://commondatastorage.googleapis.com/opensourceprojects/RabbitMQ/rabbithub.ez here].
 
 
-'''''Requirements'''''
+'''''Requirements for 3.6.6 version'''''
 
-* Erlang 14B or higher (preferably Erlang 15B)
-* RabbitMQ 2.8.2 or higher 
+* Erlang 18.3 or higher (also tested with 19.2)  This is due to SSL bugs in 17.*
+* RabbitMQ 3.6.6 
 
 '''''Installation'''''
 
 The plugin is easily installed and configured according to the following steps:
 
-# Copy the binary distribution (rabbithub.ez) to the RabbitMQ plugins directory. Assuming a standard Ubuntu distribution and RabbitMQ version 2.8.4, this may be done as follows:
+# Copy the binary distribution (rabbithub.ez) to the RabbitMQ plugins directory. Assuming a standard Ubuntu distribution and RabbitMQ version 3.6.6, this may be done as follows:
 
-sudo cp rabbithub.ez \/usr/lib/rabbitmq/lib/rabbitmq_server-2.8.4/plugins/
+sudo cp rabbithub.ez \/usr/lib/rabbitmq/lib/rabbitmq_server-3.6.6/plugins/
 
 # Enable the plugin:
 
