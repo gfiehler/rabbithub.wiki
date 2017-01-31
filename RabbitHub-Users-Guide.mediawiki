@@ -121,4 +121,29 @@ This will receive a message that the callback URL has been subscribed to as the 
 This will receive validation requests for creating a subscription that will forward messages to this URL.
 The method will receive a GET request with the following query parameter hub.challenge=token The api must return the token as the body of the response to validate that it is ok to create a subscription to this URL.  This request is only made when a subscription request is sent to RabbitHub, this is not called for each message.
 
+=== Sample Java Code ===
+<nowiki>
+	/*
+	 * POST Rest Resource to receive messages from RabbitHub subscriber resource 's1'
+	 */
+	    @RequestMapping(value="/rabbithub/s1", method=RequestMethod.POST)
+	    public ResponseEntity<Void> recvRabbbitHubMessage_s1(@RequestBody String msg, @RequestHeader HttpHeaders headers ) throws UnsupportedEncodingException {
+	    	System.out.println(dateFormat.format(new Date())+": Post received s1"+"--Received Msg="+msg);	
+	    	String decodedValue1 = URLDecoder.decode(msg, StandardCharsets.UTF_8.name());
+	    	System.out.println(dateFormat.format(new Date())+": Post received for rabbithub/s1"+"--Received Msg decoded="+decodedValue1);
+	    	System.out.println(dateFormat.format(new Date())+": headers:  "+headers);
+    		System.out.println(dateFormat.format(new Date())+": good msg return 200");
+    		return new ResponseEntity<Void>(HttpStatus.OK);
 
+	    }
+	/*
+	 * GET Rest Resource for responding to RabbitHub security check with provided token for s1 for node testing
+	 */
+	    @RequestMapping(value="/rabbithub/s1", method=RequestMethod.GET, produces = MediaType.TEXT_PLAIN_VALUE )
+	    public ResponseEntity<String> setupSubscription_s1(@RequestParam(value="hub.challenge") String token, @RequestHeader HttpHeaders headers, HttpServletRequest request) {
+	    	System.out.println(dateFormat.format(new Date())+": Subscriber Validation Check rabbithub/s1:  Request query string="+request.getQueryString()+"   Respond with token="+token);	    
+	    	System.out.println(dateFormat.format(new Date())+": headers:  "+headers);
+	    	ResponseEntity<String> re = new ResponseEntity<String>(token, HttpStatus.OK);
+	    	return re;	       
+	    }	
+</nowiki>
