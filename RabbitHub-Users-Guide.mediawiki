@@ -119,6 +119,6 @@ This will receive a message that the callback URL has been subscribed to as the 
 
 === GET ===
 This will receive validation requests for creating a subscription that will forward messages to this URL.
-The method will receive a GET request with the following query parameter hub.challenge=token The api must return the token as the body of the response to validate that it is ok to create a subscription to this URL.
+The method will receive a GET request with the following query parameter hub.challenge=token The api must return the token as the body of the response to validate that it is ok to create a subscription to this URL.  This request is only made when a subscription request is sent to RabbitHub, this is not called for each message.
 
 
