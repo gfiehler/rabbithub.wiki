@@ -157,21 +157,15 @@ The RabbitHub API provides the following to create subscriptions:
 === Subscription Query Parameter Options ===
 
 {|
-|  Orange || Apple || more
-|-
-|   Bread || Pie || more
-|-
-|   Butter || Ice cream || and more
-|}
-
-{|
 | Parameter  || Description
 |-
-| hub.mode || 'subscribe' to create a new subscription, 'unsubscribe' to deactivate an existing subscription 
+| hub.mode* || 'subscribe' to create a new subscription, 'unsubscribe' to deactivate an existing subscription 
 |-
-| hub.topic || A filter for selecting a subset of messages 
+| hub.topic* || A filter for selecting a subset of messages 
 |-
-| hub.verify  || The subscription verification mode for this request (the value may be either “sync” or “async”). Refer to the PubSubHubBub specification for additional details. 
+| hub.verify*  || The subscription verification mode for this request (the value may be either “sync” or “async”). Refer to the PubSubHubBub specification for additional details. 
+|-
+| hub.callback* || callback url of the subscribers Rest Service 
 |-
 | hub.lease_seconds || Subscriber-provided lease duration in seconds. After this time, the subscription will be terminated. The default lease is approximately 30 days, and the maximum lease is approximately 1000 years. Refer to the PubSubHubBub specification for additional information.  
 |-
@@ -192,7 +186,7 @@ The RabbitHub API provides the following to create subscriptions:
 | hub.description || allows the setting of a description for the subscriber. 
 |-
 |}
-
+*Required
 === Subscription Payloads ===
 Content-Type:  application/x-www-form-urlencoded
 
