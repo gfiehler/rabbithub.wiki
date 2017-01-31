@@ -15,7 +15,7 @@ This requires the following components to be created:
 
 This Document will discuss how to create each of these and the options that are available.
 
-== Rabbitmq Requirements == 
+= Rabbitmq Requirements =
 For detailed information on how to work with Rabbitmq please see https://www.rabbitmq.com/getstarted.html and https://www.rabbitmq.com/documentation.html.
 
 In General Rabbitmq is based on the AMQP Protocol and follows this basic pattern:
@@ -27,9 +27,31 @@ In General Rabbitmq is based on the AMQP Protocol and follows this basic pattern
 * Messages are routed to Queues based on the bindings
 * Subscribers listen to queues for messages
 
+[[https://github.com/gfiehler/rabbithub/blob/3.6.6-Update/doc/RabbitHub-Diagrams-AMQP-PubSub-2.png]]
+
 Queues are worker queues, which means that if a queue has more than 1 subscriber, each message will be delivered to 1 and only 1 subscriber.  For a Publish Subscribe scenario, each subscriber must have its own worker queue
 
-RabbitHub acts as the message consumer for work queues and then forwards the message via HTTP to the subscriber who listens for messages via a rest service.
+[[https://github.com/gfiehler/rabbithub/blob/3.6.6-Update/doc/RabbitHub-Diagrams-AMQP-PubSub-RabbitHub.png]]
 
+RabbitHub acts as the message consumer for worker queues and then forwards the message via HTTP to the subscriber who listens for messages via a rest service.
 
+== Creating a Rabbitmq Exchange ==
+The RabbitHub api supports the creation of an Exchange:
 
+'''Default Vhost'''
+ '''PUT http://guest:guest@localhost:15670/endpoint/x/xMyExchangeName?amqp.exchange_type=direct'''
+Note:  default exchange type is ''fanout'.
+
+'''Other Vhost'''
+ '''PUT http://guest:guest@localhost:15670/myvhost/endpoint/x/xMyExchangeName?amqp.exchange_type=direct'''
+You can also use the Rabbitmq_management plugin api  (http://hg.rabbitmq.com/rabbitmq-management/raw-file/3646dee55e02/priv/www-api/help.html)
+
+'''Default Vhost (%2F)'''
+ '''PUT http://guest:guest@localhost:15672/api/exchanges/%2f/xMyExchangeName'''
+Payload: '''"{""type"":""direct"",""durable"":true}"'''
+
+'''Other Vhost'''
+<nowiki>PUT http://guest:guest@localhost:15672/api/exchanges/%2f/xMyExchangeName'''
+Payload: '''"{""type"":""direct"",""durable"":true}"</nowiki>
+
+This can also be done via the Rabbitmq Management UI, and command line and other Rabbitmq supplied methods.
