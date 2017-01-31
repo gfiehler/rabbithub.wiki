@@ -256,7 +256,7 @@ Note:  default exchange type is 'fanout'.
 
 '''Other Vhost'''
  POST http://guest:guest@localhost:15670/myvhost/endpoint/x/xMyExchangeName?hub.topic=blue&hub.persistmsg=true
- 
+
 Payload:  Is the message body
 
 {|
