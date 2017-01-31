@@ -1,0 +1,33 @@
+__TOC__
+
+= Overview =
+RabbitHub allows a webhook to be created to forward Rabbitmq messages to a subscribing application.
+
+This requires the following components to be created:
+* Rabbitmq Requirements
+** Rabbitmq Exchange
+** Rabbitmq Queue 
+** Rabbitmq Binding
+* Subscribing Application Requirements
+** Rest Service to for subscribing application to receive messages
+* RabbitHub Configuration
+** Subscriber configuration
+
+This Document will discuss how to create each of these and the options that are available.
+
+== Rabbitmq Requirements == 
+For detailed information on how to work with Rabbitmq please see https://www.rabbitmq.com/getstarted.html and https://www.rabbitmq.com/documentation.html.
+
+In General Rabbitmq is based on the AMQP Protocol and follows this basic pattern:
+
+* Messages are published to an Exchange
+* An Exchange has 1 or more bindings to Queues
+* Messages are routed to Queues based on the bindings
+* Subscribers listen to queues for messages
+
+Queues are worker queues, which means that if a queue has more than 1 subscriber, each message will be delivered to 1 and only 1 subscriber.  For a Publish Subscribe scenario, each subscriber must have its own worker queue
+
+RabbitHub acts as the message consumer for work queues and then forwards the message via HTTP to the subscriber who listens for messages via a rest service.
+
+
+
