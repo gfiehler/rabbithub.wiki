@@ -108,15 +108,30 @@ To create a RabbitHub subscriber a restful api must be created that implements t
 
 === POST ===
 This will receive a message that the callback URL has been subscribed to as the body of the POST. The following HTTP Headers may be set when the the message is POSTed to this URL:
- x-amqp-routing-key=[mykey1]
- x-message-id=[rabbithub_msgid-tSCazoU9gWZr4Ie1_8DBHg]
- x-correlation-id=[1234321]
- x-rabbithub-msg_header=[]
- x-amqp-redelivered=[true]
- x-amqp-redelivered-count=[3]
- x-amqp-queue=[q2]
- x-amqp-exchange=[x2]
- content-type=[application/json]
+
+{|
+| HTTP Header || Description 
+|-
+| x-amqp-routing-key=[mykey1] || The routing key used to bind the queue to the exchange, if fanout, the hub.topic value 
+|-
+| x-message-id=[rabbithub_msgid-tSCazoU9gWZr4Ie1_8DBHg] || If configured, RabbitHub will generate a unique message id at the time the message is published, this is sent to the subscriber 
+|-
+| x-correlation-id=[1234321] || If configured, and if the publisher sends this id as a header when posting the message to RabbitHub, this will also be passed to the subscriber.
+|-
+| x-rabbithub-msg_header=[] || If a headers exchange is used, the binding arguments will be passed as comma delimited key value pairs in this header 
+|-
+| x-amqp-redelivered=[true] || If the message has been redelivered, this is set to true 
+|-
+| x-amqp-redelivered-count=[3] || redeliver count based on rabbitmq x-death properties 
+|-
+| x-amqp-queue=[q2] || Name of Queue 
+|-
+| x-amqp-exchange=[x2] || Name of Exchange
+|-
+| content-type=[application/json] || content-type of the message published to RabbitHub 
+|-
+|}
+
 (Note:  Some of these are sent based on configuration or exchange type, please see TODO:Need Link for more information.)
 
 === GET ===
@@ -269,6 +284,7 @@ Payload:  Is the message body
 |-
 |}
 
+== Message Content Type ==
 If a message is published with a `content-type` header, this will be passed to the susbscriber.
 
 For example if you publish a message with `content-type=[application/json]`
