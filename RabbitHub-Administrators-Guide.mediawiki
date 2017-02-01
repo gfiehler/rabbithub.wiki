@@ -351,13 +351,14 @@ Two new rabbithub environment parameters are now available to control what happe
 Please see this section in the Readme.md file where a table demonstrates how the combinations of these variables work here https://github.com/gfiehler/rabbithub/blob/3.6.6-Update/README.md#rabbithub-http-post-to-subscriber-error-management.
 
 ==== Sample Configuration ====
+This sample configuration will send rejected messages to the configured dead letter queue and if more than 5 of these errors occur within a 60 second period, the subscriber will be deactivated.
 
  [
 
   {rabbithub, [        
      {requeue_on_http_post_error, false},
      {unsubscribe_on_http_post_error_limit, 5},
-     {unsubscribe_on_http_post_error_timeout_microseconds, 60000000} 
+     {unsubscribe_on_http_post_error_timeout_milliseconds, 60000} 
      ]}
  ].
 
