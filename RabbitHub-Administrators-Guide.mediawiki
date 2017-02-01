@@ -25,22 +25,36 @@ By default the plugin will listen for HTTP requests on port 15670.
 
 Note that if no username is specified for HTTP requests submitted to RabbitHub then RabbitHub checks to see whether a default username has been specified for the rabbithub application, and if so uses it. By default RabbitHub is configured to use a default username of guest (see the definition of default_username in rabbithub.app). This configuration might be reasonable for development and testing (aside from security testing); however for production environments this will most likely not be ideal, and the default username should therefore be deleted or changed to a RabbitMQ username that has only the required permissions. It is generally also a good idea to disable the RabbitMQ guest user, or to at least reduce the permissions of guest (when RabbitMQ is initially installed, the username guest has full permissions and a rather well-known password).
 
+== RabbitHub Management UI ==
+
+A Rabbitmq Management Plugin for RabbitHub can be found here https://github.com/gfiehler/rabbithub_management
+
+
 == Upgrade from Previous Versions of RabbitHub ==
 
-Unfortunately due to changes in mnesia tables, at this time, an upgrade from a previous version of RabbitHub requires that the mnesia directory (/var/lib/rabbitmq/mnesia) directory is deleted before the upgrade. This will mean a loss of all Rabbitmq messages and configuration. Configuration can be saved via the rabbitmq-management ui/api by downloading the Rabbitmq defintions and then uploading them after the update. However, this does not save in flight messages. It is highly suggested that all publishers are turned off temporarily, wait until all in flight messages are consumed, export Rabbitmq definitions, then perform the upgrade.
+Unfortunately due to changes in mnesia tables from older versions of RabbitHub, at this time, an upgrade from a previous version of RabbitHub requires that the mnesia directory (/var/lib/rabbitmq/mnesia) directory is deleted before the upgrade. This will mean a loss of all Rabbitmq messages and configuration. Configuration can be saved via the rabbitmq-management ui/api by downloading the Rabbitmq definitions and then uploading them after the update. However, this does not save in flight messages. It is highly suggested that all publishers are turned off temporarily, wait until all in flight messages are consumed, export Rabbitmq definitions, then perform the upgrade.
 
-= Rabbitmq Environment Configuration =
+= RabbitHub Setup =
+== RabbitHub Security ==
+RabbitHub uses Rabbitmq security so the use of RabbitHub requires a valid Rabbitmq user for the vhost being used.
+
+Some RabbitHub api's require the use of the ''administrator'' tag for the user, also required to access the RabbitHub Management UI PLugin, and also the RabbitHub specific tag of ''rabbithub_admin''.
+
+To import/export RabbitHub subscribers via the subscriptions resource, the ''rabbithub_admin' tag is required.
+
+== Rabbitmq Environment Configuration ==
+RabbitHub environment variables can be set in the rabbitmq.config file typically found in /etc/rabbitmq on linux systems.
 
 === RabbitHub Rabbitmq Environment Variables ===
 
-==== requeue_on_http_post_error ==== 
+==== Environment Variable:  requeue_on_http_post_error ==== 
 '''Values:'''  true/false  
 
 '''true:''' (default)will not requeue, message may be lost. 
 
 '''false:'''  will requeue, best utilized when queue has a dead-letter-exchange configured
 
-==== unsubscribe_on_http_post_error ====
+==== Environment Variable:  unsubscribe_on_http_post_error ====
 '''Values:'''  true/false 
 
 '''true:''' (default) on HTTP Post error to subscriber, the consumer will be unsubscribed. 
@@ -49,25 +63,25 @@ Unfortunately due to changes in mnesia tables, at this time, an upgrade from a p
 
 '''Note:''' If this variable is set to false, it will NOT override unsubscribe_on_http_post_error_limit and unsubscribe_on_http_post_error_timeout_milliseconds and will unsubscribe when reaching the configured limits.
 
-==== unsubscribe_on_http_post_error_limit ====
+==== Environment Variable:  unsubscribe_on_http_post_error_limit ====
 '''Values:'''  integer 
 
 Integer value is how many errors are allowed prior to the consumer being unsubscribed Note: unsubscribe_on_http_post_error_limit and unsubscribe_on_http_post_error_timeout_milliseconds must be set as a pair as it designates that unsubscribe_on_http_post_error_limit may occur within unsubscribe_on_http_post_error_timeout_milliseconds time interval before the consumer is unsubscribed
 
-==== unsubscribe_on_http_post_error_timeout_milliseconds ====
+==== Environment Variable:  unsubscribe_on_http_post_error_timeout_milliseconds ====
 '''Values:'''  milliseconds 
 
 Time interval where unsubscribe_on_http_post_error_limit errors are allowed to happen prior to unsubscribing the consumer  
 
 '''Note:'''  unsubscribe_on_http_post_error_limit and unsubscribe_on_http_post_error_timeout_milliseconds must be set as a pair as it designates that unsubscribe_on_http_post_error_limit may occur within unsubscribe_on_http_post_error_timeout_milliseconds time interval before the consumer is unsubscribed
 
-==== wait_for_consumer_restart_milliseconds ====
+==== Environment Variable:  wait_for_consumer_restart_milliseconds ====
 '''Values:'''  milliseconds 
 
 If a consumer fails, the configured interval will be waited prior to attemtping a restart.  This is useful when a master queue fails over to a new host.
 
 
-==== ha_mode ====
+==== Environment Variable:  ha_mode ====
 '''Values:'''  all/Integer 
 
 '''none:'''  default behaviour is when a subscription is created to start a consumer on the node to which the subscription request was sent.  
@@ -78,21 +92,21 @@ If a consumer fails, the configured interval will be waited prior to attemtping 
 
 '''Note:''' See Configuration Section to find default value used when not provided in the creation of a Subscriber
 
-==== log_http_post_request ====
+==== Environment Variable:  log_http_post_request ====
 '''Values:'''  true/false 
 
-'''true:'''  Log messags being Posted to RabbitHUb subscribers.  
+'''true:'''  Log messages being Posted to RabbitHUb subscribers.  
 
-'''false:''' (default) Do not log messags being Posted to RabbitHUb subscribers
+'''false:''' (default) Do not log messages being Posted to RabbitHUb subscribers
 
-==== append_hub_topic_to_callback ====
+==== Environment Variable:  append_hub_topic_to_callback ====
 '''Values:'''  true/false 
 
 '''true:''' (default) Append hub.topic parameter when Posting a message to a subscriber.  
 
 '''false:''' Do not append hub.topic parameter when Posting a message to a subscriber
 
-==== include_servername_in_consumer_tag ==== 
+==== Environment Variable:  include_servername_in_consumer_tag ==== 
 '''Values:'''  true/false 
 
 '''true:'''  Add local server name to standard consumer tag [amq.http.consumer.localservername-AhKV3L3eH2gZbrF79v2kig].  
@@ -101,35 +115,36 @@ If a consumer fails, the configured interval will be waited prior to attemtping 
 
 '''Note:''' Consumer tags can be viewed in the queue details screen
 
-====log_http_headers ====
+==== Environment Variable:  log_http_headers ====
 '''Values:'''  comma delimited list of http headers 
 
 A comma separated list of http headers to be logged with each published event.  
 
-'''Note:''' </dt><dd>E.g. [&#39;content&#45;type&#39;, &#39;Authorization&#39;]
+'''Note:''' E.g. 
+ ['content_type', 'Authorization']
 
-==== validate_callback_on_unsubscribe ====
+==== Environment Variable:  validate_callback_on_unsubscribe ====
 '''Values:'''  true/false 
 
 '''true:''' (default) To unsubscribe or deactivate a subscription, the callback URL must be active and validate to allow deactivation.  
 
 '''false:'''  RabbitHub will not validate a unsubscribe/deactivation with the callback URL
 
-==== set_correlation_id ====
+==== Environment Variable:  set_correlation_id ====
 '''Values:'''  http header name 
 
 The name of a http header to use as a message correlation id, when recieved on a publish event, the id will be passed to the subscriber in the same http header.  
 
 '''Note:''' E.g. &#39;x-correlation-id&#39;
 
-==== set_message_id ====
+==== Environment Variable:  set_message_id ====
 '''Values:'''  http header name
 
 The name of a http header to use to pass a RabbitHub generated message id to subscribers.  
 
-Note: E.g. &#39;x-message-id&#39;
+Note: E.g. 'x-message-id'
 
-==== log_published_messages ====
+==== Environment Variable:  log_published_messages ====
 '''Values:'''  true/false  
 
 '''true:'''  Log all messages published via RabbitHub.  
@@ -138,7 +153,7 @@ Note: E.g. &#39;x-message-id&#39;
 
 '''Note:'''  log_message_body only works when this is set to true
 
-==== log_message_body ====
+==== Environment Variable:  log_message_body ====
 '''Values:'''  true/false 
 
 '''true:'''  Log Message body when message is published.  
@@ -147,17 +162,17 @@ Note: E.g. &#39;x-message-id&#39;
 
 '''Note:'''  log_message_body only works when log_published_messages is set to true
 
-==== default_username ====
+==== Environment Variable:  default_username ====
 '''Values:'''  rabbitmq user name 
 
-This is the username that Rabbithb will use if one is not explicitly sent to the RabbitHub apis.
+This is the username that RabbitHub will use if one is not explicitly sent to the RabbitHub apis.
 
-==== listener port ====
+==== Environment Variable:  listener port ====
 '''Values:'''  RabbitHub API Listening Port
 
 This is the port on which the RabbitHub apis will listen.
 
-==== http_client_options ====
+==== Environment Variable:  http_client_options ====
 '''Values:'''   
  {
    "max_keep_alive_length": 0,
@@ -167,7 +182,7 @@ This is the port on which the RabbitHub apis will listen.
 
 These are options that can be set to control the http client behaviour in json format.
 
-==== http_request_options ====
+==== Environment Variable:  http_request_options ====
 '''Values:'''  
  {
    "timeout": 5000
@@ -175,7 +190,7 @@ These are options that can be set to control the http client behaviour in json f
 
 These are options that can be set to control http request to the subscriber in json format.
 
-==== log_maxtps_delay ====
+==== Environment Variable:  log_maxtps_delay ====
 '''Values:'''  true/false 
 
 '''true:'''  If subscriber has Max TPS set (non zero) do not log the delay time for each POST.  
@@ -184,7 +199,7 @@ These are options that can be set to control http request to the subscriber in j
 
 '''Note:'''  Max TPS can be set when creating a subscriber with the hub.maxttps parameter, this value is used to calculate how long to delay between POSTs to a subscriber.  See documentation for details.
 
-==== use_internal_queue_for_pseudo_queue ====
+==== Environment Variable:  use_internal_queue_for_pseudo_queue ====
 '''Values:'''  true/false 
 
 '''true:'''  (default)  Backwards compatibility setting, by default RabbitHub uses an internally declared queue when a subscription is made directly to an exchange.  In this mode some new features in error management are not avaiable and consumers are not assigned to the queue.  
@@ -193,14 +208,83 @@ These are options that can be set to control http request to the subscriber in j
 
 '''Note:'''  See documentation for details.
 
-==== log_subscription_expiration ====
+==== Environment Variable:  log_subscription_expiration ====
 '''Values:'''  Days (Integer) 
 
 '''Days:''' When a message is sent to a subscriber, log the expiration date of the subscriber if the number of days before expiration is less than this value
 
-==== default_lease_seconds ====
+==== Environment Variable:  default_lease_seconds ====
 '''Values:'''  seconds (Integer) 
 
 This is the default number of seconds a lease will be given when hub.lease_seconds is not given when a suscriber is created.  If this variable is not present the default value is 30 days.  
 
 '''Note:'''  See Configuration Section to find default value used when not provided in the creation of a Subscriber
+
+More details on the above configurations will be found in the following sections.
+
+== Cluster Support ==
+
+=== Mnesia Table Cluster Support ===
+
+RabbitHub now creates copies of its 3 mnesia tables across all nodes of a cluster for enhanced cluster failover ability.
+
+* rabbithub_lease (disc_copy)
+* rabbithub_outbound_auth (disc_copy)
+* rabbithub_subscriber_contact_info (disc_copy)
+* rabbithub_subscription_pid (ram_copy)
+* rabbithub_subscription_err (ram_copy)
+
+=== RabbitHub Consumer Cluster Support ===
+
+==== Consumer Tags ====
+
+Consumer Tags show up in the Rabbitmq Management UI on the detail screen for a queue. This helps identify the RabbitHub consumer that was created for a subscriber.  However, since a consumer runs on a single node in a cluster, it does not help identify where the Consumer is located in the cluster.  The server that a Consumer is created on in a cluster is governed by the ha_consumers environment variable discussed below.
+
+The Environment Variable:  '''include_servername_in_consumer_tag''' set to true will add the server name on which the Consumer is running to the Consumer Tag.
+
+ amq.http.consumer.*localservername*-AhKV3L3eH2gZbrF79v2kig
+
+where the ''localservername'' is the server name of the rabbitmq cluster node on which the consumer was created by setting RabbitHub environment variable include_servername_in_consumer_tag to true.
+
+By not setting this variable the backwards compatible consumer tag of
+
+ amq.http.consumer-AhKV3L3eH2gZbrF79v2kig
+
+will be used. An example can of setting this variable can be found in the test folder in the file: ''rabbitmq.config.consumertag''.
+
+== High Availability Consumers ==
+
+RabbitHub now supports several modes in which you can create more than 1 consumer for a subscription across the cluster for high availability.
+
+By setting the '''ha_consumers''' environment variable to one of the following modes
+
+'''all:''' when a subscription is created a copy of the consumer is created on all nodes of the cluster
+'''n:''' where n is an integer, in this mode a copy of the consumer will be started on n number of nodes plus the original node to which the subscription was made. Therefore if ha_consumers=1 and there are more than 1 node in the cluster, 2 consumers will be created. The n consumers will be created on randomly selected cluster nodes other than the original node.
+
+'''Note:''' In these modes Rabbithub will first create the consumer on the local node to which the subscription was made, if that consumer starts, it will always return a positive return code to the subscriber, even if some or all of the remote consumers do not start. The body of the response will include status of all attempted consumer starts. The following is an example response
+
+ { "consumers": [{ "node": "rabbit@rabbit1", "status": "ok" }, { "node": "rabbit@rabbit2", "status": "ok" }] }
+
+== RabbitHub Failover Support ==
+
+If HA Queues are being used in the Rabbitmq cluster and a node goes down, those queues will failover to another node according to the Rabbitmq policies set for HA Queues. When this happens The consumers that are connected to that queue will also go down. However, Rabbithub will attempt to restart all consumers that fail. However, the restart attempts generally happen too quickly for the master queues to failover and be ready to accept new connection. To solve this issue a new environment variable can be set to set a wait interval between a consumer going down and the restart attempt which will, in most cases, allow the master queue to failover and be ready to accept new connections.
+
+Environment Variable: '''wait_for_consumer_restart_milliseconds''' = N where N is an integer in milliseconds.
+
+
+== Proxy server support ==
+
+If RabbitHub is being used behind a firewall, it may be necessary to route HTTP(s) requests to callback URLs via a proxy server. A proxy server can be specified for RabbitHub by defining http_client_options in rabbitmq.config as illustrated below, where the same proxy server has been specified for both HTTP and HTTPS, and the proxy server will not be used for requests to localhost.
+
+
+ [
+   {rabbithub, [
+      {http_client_options, [
+        {proxy, {{"10.1.1.1", 8080), ["localhost]}}
+      ]}
+    ]}
+ ].
+
+
+Note that proxy server support is only available in RabbitHub for RabbitMQ 3.2.1 or higher.
+
