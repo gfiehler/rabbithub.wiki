@@ -35,6 +35,9 @@ Queues are worker queues, which means that if a queue has more than 1 subscriber
 
 RabbitHub acts as the message consumer for worker queues and then forwards the message via HTTP to the subscriber who listens for messages via a rest service.
 
+[[https://github.com/gfiehler/rabbithub/blob/3.6.6-Update/doc/RabbitHub-Diagrams-RabbitHub-PubSub-RabbitHub.png]]
+RabbitHub also allows for the publishing of messages to Rabbitmq via a Rest API
+
 == Creating a Rabbitmq Exchange ==
 The RabbitHub api supports the creation of an Exchange:
 
