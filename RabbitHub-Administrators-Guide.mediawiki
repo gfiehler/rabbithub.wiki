@@ -354,7 +354,6 @@ Please see this section in the Readme.md file where a table demonstrates how the
 This sample configuration will send rejected messages to the configured dead letter queue and if more than 5 of these errors occur within a 60 second period, the subscriber will be deactivated.
 
  [
-
   {rabbithub, [        
      {requeue_on_http_post_error, false},
      {unsubscribe_on_http_post_error_limit, 5},
