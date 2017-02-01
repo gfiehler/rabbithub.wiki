@@ -396,3 +396,126 @@ To help understand how many errors have occurred the following rest endpoint ret
      "last_error_time_microsec": 1467326522694452
  }]
 
+= Administration Tasks =
+== Export List of Subscribers ==
+
+The following api will return a json formatted list of the current subscribers for RabbitHub.
+
+Note: both import and export of subscribers requires a user with rabbitmq tags (roles) administrator,rabbithub_admin
+
+ curl --request GET http://guest:guest@localhost:15670/subscriptions
+
+* vhost: vhost
+* resource_type: queue or exchange
+* resource_name: name of resource
+* topic: routing key from hub.topic parameter
+* callback: url of callback subscriber
+* lease_expiry_time_microsec: date time of subscription expiration in microseconds- http://localhost:15670/subscriptions. * This field is ignored on a POST.
+* lease_seconds: the lease time in seconds as given at time of subscription
+* ha_mode: HA Mode (all, n, none)
+* status: active/inactive (equivalent to hub.mode subscribe/unsubscribe
+* max_tps: number of transactions per second allowed to this subscriber
+* pseudo_queue: when subscribing to an exchange, a queue is created for the subscription by RabbitHub, this is the definition of this queue. This field is ignored on a POST.
+* outbound_auth: section to hold authentication values for calling a subscribers callback url. This has 2 data fields, * * * auth_type and auth_config. Currently only basic_auth is supported.
+* auth_type: basic_auth is the only currently supported auth_type.
+* auth_config: the base64 encoded string for the user:pass for basic authentication when calling the subscriber callback url
+* contact: this section hold contact information about the subscriber
+** app_name: the name of the subscribing application
+** contact_name: the contact person for the subscription
+** phone: the contact phone number for the subscription
+** email: the contact email address for the subscription
+** description: a description of the subscription
+
+ {
+    "subscriptions": [{
+        "vhost": "rhtest2",
+        "resource_type": "exchange",
+        "resource_name": "xfanout1",
+        "topic": "testx1",
+        "callback": "http://localhost:8999/rabbithub/s1",
+        "lease_expiry_time_microsec": 4638804849466651,
+        "lease_seconds": 3153600000,
+        "ha_mode": 1,
+        "status": "active",
+        "max_tps": 0,
+        "pseudo_queue": "[{amqqueue,{resource,<<\"rhtest2\">>,queue, <<\"amq.http.pseudoqueue-BeIw7rnvjx9i2p_6CS5-0Q\">>}, true,false,none,[],<0.6145.2>,[],[],[],undefined,[],[],live,0}]",
+        "outbound_auth": "undefined",
+        "contact": "undefined"
+    }, {
+        "vhost": "rhtest2",
+        "resource_type": "queue",
+        "resource_name": "q1",
+        "topic": "testq1allparams",
+        "callback": "http://localhost:8999/rabbithub/s1",
+        "lease_expiry_time_microsec": 1485291249262811,
+        "lease_seconds": 86400,
+        "ha_mode": "all",
+        "status": "active",
+        "max_tps": 2,
+        "pseudo_queue": "[undefined]",
+        "outbound_auth": {
+            "auth_type": "basic_auth",
+            "auth_config": "base64encodedstring"
+        },
+        "contact": {
+            "app_name": "my est app 2",
+            "contact_name": "my name",
+            "phone": "111-111-1111",
+            "email": "me@mail.com",
+            "description": "my test app description"
+        }
+    }]
+ }
+
+== Import Subscribers ==
+
+The file that was exported in the previous section can then be imported with the following API
+
+Note: both import and export of subscribers requires a user with rabbitmq tags (roles) administrator,rabbithub_admin
+
+ curl -d '{
+    "subscriptions": [{
+        "vhost": "rhtest2",
+        "resource_type": "exchange",
+        "resource_name": "xfanout1",
+        "topic": "testx1",
+        "callback": "http://localhost:8999/rabbithub/s1",
+        "lease_expiry_time_microsec": 4638804849466651,
+        "lease_seconds": 3153600000,
+        "ha_mode": 1,
+        "status": "active",
+        "max_tps": 0,
+        "pseudo_queue": "[{amqqueue,{resource,<<\"rhtest2\">>,queue, <<\"amq.http.pseudoqueue-BeIw7rnvjx9i2p_6CS5-0Q\">>}, true,false,none,[],<0.6145.2>,[],[],[],undefined,[],[],live,0}]",
+        "outbound_auth": "undefined",
+        "contact": "undefined"
+    }, {
+        "vhost": "rhtest2",
+        "resource_type": "queue",
+        "resource_name": "q1",
+        "topic": "testq1allparams",
+        "callback": "http://localhost:8999/rabbithub/s1",
+        "lease_expiry_time_microsec": 1485291249262811,
+        "lease_seconds": 86400,
+        "ha_mode": "all",
+        "status": "active",
+        "max_tps": 2,
+        "pseudo_queue": "[undefined]",
+        "outbound_auth": {
+            "auth_type": "basic_auth",
+            "auth_config": "base64encodedstring"
+        },
+        "contact": {
+            "app_name": "my est app 2",
+            "contact_name": "my name",
+            "phone": "111-111-1111",
+            "email": "me@mail.com",
+            "description": "my test app description"
+        }
+    }]
+      }' --header "content-type:application/json" http://guest:guest@localhost:15670/subscriptions
+
+Both export and import are also available via the RabbitHub Management UI.
+
+Modifying an Existing Subscribers Configuration
+
+If you need to update the configuration, such as expiration or ha mode, and the subscriber is already running and active, you must first deactivate the subscriber, then activate it with the new configuration. If you update the subscriber configuration while it is active, it will not affect the current running subscriber, but will take affect on the next consumer restart. This can be done via the API, UI or via batch updates.
