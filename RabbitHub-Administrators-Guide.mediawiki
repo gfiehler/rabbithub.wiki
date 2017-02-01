@@ -1,4 +1,4 @@
-__TOC__
+{{TOC limit|3}}
 
 = Overview =
 
