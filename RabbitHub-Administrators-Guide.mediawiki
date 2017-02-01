@@ -288,3 +288,21 @@ If RabbitHub is being used behind a firewall, it may be necessary to route HTTP(
 
 Note that proxy server support is only available in RabbitHub for RabbitMQ 3.2.1 or higher.
 
+== RabbitHub Troubleshooting ==
+
+To help troubleshoot or just log activity an option is available to log the payload of all http posts to subscribers.
+
+Environment Variable: '''log_http_post_request''' = true/false ..* true: will log all posts to subscribers ..* false: (default) will not log posts to subscribers
+
+Environment Variable: '''log_published_messages''' = true/false ..* true: will log all messages published to RabbitHUb with Message ID (if configured), Correlation ID (if present) and Configured Message Headers.
+..* false: (default) will not log messages published to RabbitHub
+
+Environment Variable: '''log_message_body''' = true/false ..* true: if log_published_messages is set to true, also log the message body with published messages ..* false: (default) will not log message body for published messages
+
+To log other values that may be useful for troubleshooting or for archive records the following Environment Variables are available:
+
+Environment Variable: '''log_http_headers''' = [header1, header2] ..* List of HTTP Headers: a comma separated list of http headers in single quotes. E.g. ['content-type', 'authorization'] Each http header, if it exists, when a message is published to RabbitHub will be logged.
+
+Environment Variable: '''set_correlation_id''' = 'http header' ..* HTTP Header: the name of an http header that will have a value of a correlation id. E.g. 'x-correlation-id' If this header exists when a message is published to RabbitHub, the value will be passed on to all subscribers using the same http header on the Post to the subscriber.
+
+Environment Variable: '''set_message_id''' = 'http header' ..* HTTP Header: the name of an http header to send a message id to the subscriber. E.g. 'x-message-id' If this variable is set, when a message is published to RabbitHub, a message id will be generated and logged with the publication and then the message id will be sent to all subscribers as the value to this http header.
