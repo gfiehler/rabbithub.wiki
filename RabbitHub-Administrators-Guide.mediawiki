@@ -44,7 +44,7 @@ Unfortunately due to changes in mnesia tables, at this time, an upgrade from a p
 '''Values:'''  true/false 
 
 '''true:''' (default) on HTTP Post error to subscriber, the consumer will be unsubscribed. 
- 
+
 '''false:'''  on HTTP Post error to subscriber the consumer will not be unsubscribed.  
 
 '''Note:''' If this variable is set to false, it will NOT override unsubscribe_on_http_post_error_limit and unsubscribe_on_http_post_error_timeout_milliseconds and will unsubscribe when reaching the configured limits.
