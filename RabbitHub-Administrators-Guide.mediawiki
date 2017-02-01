@@ -326,3 +326,27 @@ Options that are used when sending a HTTP POST request to the subscriber. E.g. t
 By default, any action to the subscriber must be validated. This is done by making a GET request to the subscriber with a token value and the subscriber must respond with the token. Validation is done on subscribe and unsubscribe commands. Subscribe is always required, however, unsubscribe validation can be turned off with the following environment variable. This can be useful if a subscriber has stopped without unsubscribing and large numbers of messages are being backed up.
 
 '''validate_callback_on_unsubscribe''' = (true, false) ..* true: default value. Requires validation by calling subscriber to unsubscribe. ..* false: does not require validation to unsubscribe.
+
+=== RabbitHub hub.topic in Posts to Subscribers ===
+
+RabbitHub environment variable- '''append_hub_topic_to_callback:''' (true, false) ..* true: (default) Append hub.topic parameter when Posting a message to a subscriber ..* false: Do not append hub.topic parameter when Posting a message to a subscriber
+
+=== RabbitHub HTTP Post to Subscriber Error Management ===
+
+Two new rabbithub environment parameters are now available to control what happens when a HTTP POST to a consumer fails. The following parameters can be defined in the rabbitmq.config file These are set in the rabbitmq.config file as illustrated below
+
+* '''requeue_on_http_post_error''' = (true, false) 
+** true: will not requeue, message may be lost 
+** false: will requeue, best utilized when queue has a dead-letter-exchange configured
+* '''unsubscribe_on_http_post_error''' = (true, falise) 
+** true: (default) on HTTP Post error to subscriber, the consumer will be unsubscribed 
+** false: on HTTP Post error to subscriber the consumer will not be unsubscribed 
+** Note: If this variable is set to false, it will override unsubscribe_on_http_post_error_limit and '''unsubscribe_on_http_post_error_timeout_milliseconds''' and not unsubscribe even when reaching the configured limits.
+*'''unsubscribe_on_http_post_error_limit''' = integer 
+** Integer value is how many errors are allowed prior to the consumer being unsubscribed
+* '''unsubscribe_on_http_post_error_timeout_milliseconds''' = milliseconds 
+** Time interval where '''unsubscribe_on_http_post_error_limit''' errors are allowed to happen prior to unsubscribing the consumer
+** NOTE: '''unsubscribe_on_http_post_error_limit''' and '''unsubscribe_on_http_post_error_timeout_milliseconds''' must be set as a pair as it designates that '''unsubscribe_on_http_post_error_limit''' may occur within '''unsubscribe_on_http_post_error_timeout_milliseconds''' time interval before the consumer is unsubscribed. Also if these are set '''unsubscribe_on_http_post_error''' will not be used as the above overrides it.
+
+Please see this section in the Readme.md file where a table demonstrates how the combinations of these variables work here https://github.com/gfiehler/rabbithub/blob/3.6.6-Update/README.md#rabbithub-http-post-to-subscriber-error-management.
+
