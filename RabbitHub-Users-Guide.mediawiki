@@ -101,6 +101,9 @@ Payload:
 Payload: 
  "{"routing_key":"my_routing_key","arguments":{}}"
 
+Payload for Headers Exchange Binding:
+ "{"arguments": { "key1": "A", "key2": "B", "x-match": "any" }}"
+
 This can also be done via the Rabbitmq Management UI, and command line and other Rabbitmq supplied methods.
 
 = Creating a RabbitHub Subscriber =
