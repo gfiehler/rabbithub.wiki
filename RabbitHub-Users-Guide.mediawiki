@@ -104,7 +104,7 @@ Payload:
 Payload for Headers Exchange Binding:
  "{"arguments": { "key1": "A", "key2": "B", "x-match": "any" }}"
 
-This can also be done via the Rabbitmq Management UI, and command line and other Rabbitmq supplied methods.
+This can also be done via the Rabbitmq Management UI, command line and other Rabbitmq supplied methods.
 
 = Creating a RabbitHub Subscriber =
 For RabbitHub to create a webhook and push messages from the configured Queue to a Subscriber two steps are required.
