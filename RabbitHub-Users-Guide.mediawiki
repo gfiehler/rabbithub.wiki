@@ -20,7 +20,7 @@ For detailed information on how to work with Rabbitmq please see https://www.rab
 
 In General Rabbitmq is based on the AMQP Protocol and follows this basic pattern:
 
-[[https://github.com/gfiehler/rabbithub/blob/3.6.6-Update/doc/RabbitHub-Diagrams-AMQP-PubSub.png]]
+[[/doc/RabbitHub-Diagrams-AMQP-PubSub.png]]
 
 * Messages are published to an Exchange
 * An Exchange has 1 or more bindings to Queues
