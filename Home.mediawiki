@@ -1,5 +1,5 @@
 =RabbitHub= 
-== (2nddraft, Updating for 3.6.6 ) ==
+== (Updated for 3.6.6 Release ) ==
 
 
 '''''Overview'''''
