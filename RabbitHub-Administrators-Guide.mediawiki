@@ -55,7 +55,7 @@ RabbitHub environment variables can be set in the rabbitmq.config file typically
 '''true:''' (default)will not requeue, message may be lost. 
 
 '''false:'''  will requeue, best utilized when queue has a dead-letter-exchange configured
-
+----
 ==== Environment Variable:  unsubscribe_on_http_post_error ====
 '''Values:'''  true/false 
 
@@ -64,24 +64,24 @@ RabbitHub environment variables can be set in the rabbitmq.config file typically
 '''false:'''  on HTTP Post error to subscriber the consumer will not be unsubscribed.  
 
 '''Note:''' If this variable is set to false, it will NOT override unsubscribe_on_http_post_error_limit and unsubscribe_on_http_post_error_timeout_milliseconds and will unsubscribe when reaching the configured limits.
-
+----
 ==== Environment Variable:  unsubscribe_on_http_post_error_limit ====
 '''Values:'''  integer 
 
 Integer value is how many errors are allowed prior to the consumer being unsubscribed Note: unsubscribe_on_http_post_error_limit and unsubscribe_on_http_post_error_timeout_milliseconds must be set as a pair as it designates that unsubscribe_on_http_post_error_limit may occur within unsubscribe_on_http_post_error_timeout_milliseconds time interval before the consumer is unsubscribed
-
+----
 ==== Environment Variable:  unsubscribe_on_http_post_error_timeout_milliseconds ====
 '''Values:'''  milliseconds 
 
 Time interval where unsubscribe_on_http_post_error_limit errors are allowed to happen prior to unsubscribing the consumer  
 
 '''Note:'''  unsubscribe_on_http_post_error_limit and unsubscribe_on_http_post_error_timeout_milliseconds must be set as a pair as it designates that unsubscribe_on_http_post_error_limit may occur within unsubscribe_on_http_post_error_timeout_milliseconds time interval before the consumer is unsubscribed
-
+----
 ==== Environment Variable:  wait_for_consumer_restart_milliseconds ====
 '''Values:'''  milliseconds 
 
 If a consumer fails, the configured interval will be waited prior to attemtping a restart.  This is useful when a master queue fails over to a new host.
-
+----
 
 ==== Environment Variable:  ha_mode ====
 '''Values:'''  all/Integer 
@@ -93,21 +93,21 @@ If a consumer fails, the configured interval will be waited prior to attemtping 
 '''Int:'''  When a subscription is created start a consumer on (Int) nodes in the cluster.  The nodes are picked at random.  If (Int) is greater than the number of nodes it will behave like (all). 
 
 '''Note:''' See Configuration Section to find default value used when not provided in the creation of a Subscriber
-
+----
 ==== Environment Variable:  log_http_post_request ====
 '''Values:'''  true/false 
 
 '''true:'''  Log messages being Posted to RabbitHUb subscribers.  
 
 '''false:''' (default) Do not log messages being Posted to RabbitHUb subscribers
-
+----
 ==== Environment Variable:  append_hub_topic_to_callback ====
 '''Values:'''  true/false 
 
 '''true:''' (default) Append hub.topic parameter when Posting a message to a subscriber.  
 
 '''false:''' Do not append hub.topic parameter when Posting a message to a subscriber
-
+----
 ==== Environment Variable:  include_servername_in_consumer_tag ==== 
 '''Values:'''  true/false 
 
@@ -116,7 +116,7 @@ If a consumer fails, the configured interval will be waited prior to attemtping 
 '''false:''' (default) Use standard consumer tag [amq.http.consumer-AhKV3L3eH2gZbrF79v2kig].  
 
 '''Note:''' Consumer tags can be viewed in the queue details screen
-
+----
 ==== Environment Variable:  log_http_headers ====
 '''Values:'''  comma delimited list of http headers 
 
@@ -124,28 +124,28 @@ A comma separated list of http headers to be logged with each published event.
 
 '''Note:''' E.g. 
  ['content_type', 'Authorization']
-
+----
 ==== Environment Variable:  validate_callback_on_unsubscribe ====
 '''Values:'''  true/false 
 
 '''true:''' (default) To unsubscribe or deactivate a subscription, the callback URL must be active and validate to allow deactivation.  
 
 '''false:'''  RabbitHub will not validate a unsubscribe/deactivation with the callback URL
-
+----
 ==== Environment Variable:  set_correlation_id ====
 '''Values:'''  http header name 
 
 The name of a http header to use as a message correlation id, when recieved on a publish event, the id will be passed to the subscriber in the same http header.  
 
 '''Note:''' E.g. &#39;x-correlation-id&#39;
-
+----
 ==== Environment Variable:  set_message_id ====
 '''Values:'''  http header name
 
 The name of a http header to use to pass a RabbitHub generated message id to subscribers.  
 
 Note: E.g. 'x-message-id'
-
+----
 ==== Environment Variable:  log_published_messages ====
 '''Values:'''  true/false  
 
@@ -154,7 +154,7 @@ Note: E.g. 'x-message-id'
 '''false:''' (default) Do not log all published messages.  
 
 '''Note:'''  log_message_body only works when this is set to true
-
+----
 ==== Environment Variable:  log_message_body ====
 '''Values:'''  true/false 
 
@@ -163,17 +163,17 @@ Note: E.g. 'x-message-id'
 '''false:''' (default) Do not log message body when messages are published<.  
 
 '''Note:'''  log_message_body only works when log_published_messages is set to true
-
+----
 ==== Environment Variable:  default_username ====
 '''Values:'''  rabbitmq user name 
 
 This is the username that RabbitHub will use if one is not explicitly sent to the RabbitHub apis.
-
+----
 ==== Environment Variable:  listener port ====
 '''Values:'''  RabbitHub API Listening Port
 
 This is the port on which the RabbitHub apis will listen.
-
+----
 ==== Environment Variable:  http_client_options ====
 '''Values:'''   
  {
@@ -183,7 +183,7 @@ This is the port on which the RabbitHub apis will listen.
  }
 
 These are options that can be set to control the http client behaviour in json format.
-
+----
 ==== Environment Variable:  http_request_options ====
 '''Values:'''  
  {
@@ -191,7 +191,7 @@ These are options that can be set to control the http client behaviour in json f
  }
 
 These are options that can be set to control http request to the subscriber in json format.
-
+----
 ==== Environment Variable:  log_maxtps_delay ====
 '''Values:'''  true/false 
 
@@ -200,7 +200,7 @@ These are options that can be set to control http request to the subscriber in j
 '''false:'''  (default)  If subscriber has Max TPS set (non zero) log the delay time for each POST.  
 
 '''Note:'''  Max TPS can be set when creating a subscriber with the hub.maxttps parameter, this value is used to calculate how long to delay between POSTs to a subscriber.  See documentation for details.
-
+----
 ==== Environment Variable:  use_internal_queue_for_pseudo_queue ====
 '''Values:'''  true/false 
 
@@ -209,19 +209,19 @@ These are options that can be set to control http request to the subscriber in j
 '''false:'''  Generate a queue and assign to a standard consumer, all RabbitHUb features are available.  
 
 '''Note:'''  See documentation for details.
-
+----
 ==== Environment Variable:  log_subscription_expiration ====
 '''Values:'''  Days (Integer) 
 
 '''Days:''' When a message is sent to a subscriber, log the expiration date of the subscriber if the number of days before expiration is less than this value
-
+----
 ==== Environment Variable:  default_lease_seconds ====
 '''Values:'''  seconds (Integer) 
 
 This is the default number of seconds a lease will be given when hub.lease_seconds is not given when a suscriber is created.  If this variable is not present the default value is 30 days.  
 
 '''Note:'''  See Configuration Section to find default value used when not provided in the creation of a Subscriber
-
+----
 More details on the above configurations will be found in the following sections.
 
 == Cluster Support ==
