@@ -39,6 +39,7 @@ RabbitHub acts as the message consumer for worker queues and then forwards the m
 RabbitHub also allows for the publishing of messages to Rabbitmq via a Rest API
 
 == Creating a Rabbitmq Exchange ==
+===RabbitHub API===
 The RabbitHub api supports the creation of an Exchange:
 
 '''Default Vhost'''
@@ -48,6 +49,7 @@ Note:  default exchange type is 'fanout'.
 '''Other Vhost'''
  PUT http://guest:guest@localhost:15670/myvhost/endpoint/x/xMyExchangeName?amqp.exchange_type=direct
 
+===Rabbitmq Management API===
 You can also use the Rabbitmq_management plugin api  (http://hg.rabbitmq.com/rabbitmq-management/raw-file/3646dee55e02/priv/www-api/help.html)
 
 '''Default Vhost (%2F)'''
@@ -63,6 +65,7 @@ Payload:
 This can also be done via the Rabbitmq Management UI, and command line and other Rabbitmq supplied methods.
 
 == Creating a Rabbitmq Queue==
+===RabbitHub API===
 The RabbitHub api supports the creation of an Exchange:
 
 '''Default Vhost'''
@@ -71,6 +74,7 @@ The RabbitHub api supports the creation of an Exchange:
 '''Other Vhost'''
  PUT http://guest:guest@localhost:15670/myvhost/endpoint/x/qMyQueueName
 
+===Rabbitmq Management API===
 You can also use the Rabbitmq_management plugin api  (http://hg.rabbitmq.com/rabbitmq-management/raw-file/3646dee55e02/priv/www-api/help.html)
 
 '''Default Vhost (%2F)'''
@@ -86,7 +90,7 @@ Payload:
 This can also be done via the Rabbitmq Management UI, and command line and other Rabbitmq supplied methods.
 
 == Creating a Rabbitmq Binding==
-
+===Rabbitmq Management API===
 The Rabbitmq_management plugin api  (http://hg.rabbitmq.com/rabbitmq-management/raw-file/3646dee55e02/priv/www-api/help.html) supplies the ability to create bindings between an Exchange and a Queue or an Exchange and an Exchange.
 
 Explanations of Bindings can be found here https://www.cloudamqp.com/blog/2015-09-03-part4-rabbitmq-for-beginners-exchanges-routing-keys-bindings.html and https://www.rabbitmq.com/getstarted.html
